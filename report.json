@@ -1,0 +1,24 @@
+{
+  "note": "Figures copied from the supplied payload; absent fields are null, never estimated. Not financial advice.",
+  "risk_flags": [
+    "thin liquidity: liquidity is under 2% of market cap",
+    "holder concentration: top 10 holders own over 50%",
+    "small holder base: under 100 holders",
+    "mint authority still active: supply can increase"
+  ],
+  "risk_score": 85,
+  "schema": "orbit-receipts/report/v1",
+  "subject": {
+    "asset_id": "example-token",
+    "change_24h_pct": 0.1,
+    "freeze_authority_active": false,
+    "holder_count": 42,
+    "liquidity_usd": 5000,
+    "market_cap_usd": 1000000,
+    "mint_authority_active": true,
+    "price_usd": 1.0,
+    "source": "sample fixture (illustrative figures)",
+    "symbol": "EXAMPLE",
+    "top10_holder_pct": 71.5
+  }
+}
