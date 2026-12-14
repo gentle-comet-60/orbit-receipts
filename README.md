@@ -22,10 +22,10 @@ never estimated. This is a research/provenance tool, not financial advice.
 - Sample report SHA-256:
   `f52930f89af00fe04d2556dadd09a9f10b421583d78fc55f8ad7df88fc772b35`
 - Anchor transaction:
-  `223efa8f7122384ef7c606b8c9525e21bb2653d391045ef334badecae934a06e`
-  (ledger 6208162, 2026-12-12T08:34:21Z)
-  - Explorer: https://stellar.expert/explorer/testnet/tx/223efa8f7122384ef7c606b8c9525e21bb2653d391045ef334badecae934a06e
-  - Horizon: https://horizon-testnet.stellar.org/transactions/223efa8f7122384ef7c606b8c9525e21bb2653d391045ef334badecae934a06e
+  `dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549`
+  (ledger 6238328, 2026-12-14T02:28:12Z)
+  - Explorer: https://stellar.expert/explorer/testnet/tx/dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549
+  - Horizon: https://horizon-testnet.stellar.org/transactions/dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549
 
 ## Usage
 
