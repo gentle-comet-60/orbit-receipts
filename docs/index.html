@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Orbit Receipts — verify</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+code{word-break:break-all}textarea{width:100%;height:10rem}input{width:100%}
+.ok{color:#137333}.bad{color:#b3261e}</style></head>
+<body>
+<h1>Orbit Receipts</h1>
+<p>Verify that a due diligence report matches the SHA-256 hash anchored in a
+Stellar testnet transaction memo. The report is hashed in your browser.
+Nothing is uploaded.</p>
+<p><strong>Validation:</strong> 1,000 of 1,000 single figure edits fail
+verification. 200 of 200 key order shuffles hash identically. 100 of 100
+unit tests pass. Rerun with <code>python3 validate.py</code>.</p>
+<p>Try it in one click. Load the anchored sample, then press Verify.
+Change any figure first and the result flips to MISMATCH.</p>
+<button id="sample" type="button">Load anchored sample</button>
+<label>Report JSON (canonical form is computed for you)
+<textarea id="report" placeholder='{"schema":"orbit-receipts/report/v1", ...}'></textarea></label>
+<label>Anchor transaction hash<input id="tx" value="dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549"></label>
+<button id="go">Verify</button>
+<pre id="out"></pre>
+<script>
+function canonical(v, floatPaths, path){
+  floatPaths=floatPaths||new Set(); path=path||'';
+  if(Array.isArray(v))
+    return '['+v.map((x,i)=>canonical(x,floatPaths,path+'/'+i)).join(',')+']';
+  if(v && typeof v==='object')
+    return '{'+Object.keys(v).sort()
+      .map(k=>JSON.stringify(k)+':'+canonical(v[k],floatPaths,path+'/'+k))
+      .join(',')+'}';
+  // The report generator writes whole-number floats as 1.0, but JSON.parse
+  // here reads that back as the integer 1. canonicalVariants below tries
+  // both spellings so a report anchored from Python still verifies.
+  if(typeof v==='number' && floatPaths.has(path)) return v.toFixed(1);
+  return JSON.stringify(v);
+}
+function integerPaths(v, path, out){
+  path=path||''; out=out||[];
+  if(Array.isArray(v)) v.forEach((x,i)=>integerPaths(x,path+'/'+i,out));
+  else if(v && typeof v==='object')
+    Object.keys(v).forEach(k=>integerPaths(v[k],path+'/'+k,out));
+  else if(typeof v==='number' && Number.isInteger(v)) out.push(path);
+  return out;
+}
+function canonicalVariants(v){
+  const paths=integerPaths(v);
+  // Every subset of whole numbers could have been written as a float.
+  // Reports have a handful, so try them all; cap the work for odd inputs.
+  if(paths.length>10)
+    return [canonical(v), canonical(v,new Set(paths))];
+  const variants=[];
+  for(let mask=0; mask<(1<<paths.length); mask++){
+    const chosen=new Set(paths.filter((_,i)=>mask&(1<<i)));
+    variants.push(canonical(v,chosen));
+  }
+  return variants;
+}
+async function sha256hex(text){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+const SAMPLE_REPORT = "{\n  \"note\": \"Figures copied from the supplied payload; absent fields are null, never estimated. Not financial advice.\",\n  \"risk_flags\": [\n    \"thin liquidity: liquidity is under 2% of market cap\",\n    \"holder concentration: top 10 holders own over 50%\",\n    \"small holder base: under 100 holders\",\n    \"mint authority still active: supply can increase\"\n  ],\n  \"risk_score\": 85,\n  \"schema\": \"orbit-receipts/report/v1\",\n  \"subject\": {\n    \"asset_id\": \"example-token\",\n    \"change_24h_pct\": 0.1,\n    \"freeze_authority_active\": false,\n    \"holder_count\": 42,\n    \"liquidity_usd\": 5000,\n    \"market_cap_usd\": 1000000,\n    \"mint_authority_active\": true,\n    \"price_usd\": 1.0,\n    \"source\": \"sample fixture (illustrative figures)\",\n    \"symbol\": \"EXAMPLE\",\n    \"top10_holder_pct\": 71.5\n  }\n}";
+document.getElementById('sample').onclick=()=>{
+  document.getElementById('report').value=SAMPLE_REPORT;
+  document.getElementById('tx').value='dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549';
+};
+document.getElementById('go').onclick=async()=>{
+  const out=document.getElementById('out');
+  try{
+    const report=JSON.parse(document.getElementById('report').value);
+    const tx=document.getElementById('tx').value.trim();
+    const hashes=await Promise.all(canonicalVariants(report).map(sha256hex));
+    let local=hashes[0];
+    const resp=await fetch('https://horizon-testnet.stellar.org/transactions/'+tx);
+    if(!resp.ok) throw new Error('Horizon returned '+resp.status);
+    const t=await resp.json();
+    let onchain=null;
+    if(t.memo_type==='hash'&&t.memo){
+      const bin=atob(t.memo);
+      onchain=[...bin].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+    }
+    const matched=hashes.find(h=>h===onchain);
+    if(matched) local=matched;
+    const match=Boolean(matched)&&Boolean(t.successful);
+    out.innerHTML='';
+    const lines=[['report sha256',local],['on-chain memo',onchain],
+      ['ledger',t.ledger],['created_at',t.created_at],
+      ['result',match?'VERIFIED — report unchanged since anchor':'MISMATCH']];
+    for(const[k,v]of lines){const d=document.createElement('div');
+      d.textContent=k+': '+v; if(k==='result')d.className=match?'ok':'bad'; out.appendChild(d);}
+  }catch(e){out.textContent='Error: '+e.message;}
+};
+</script>
+</body></html>

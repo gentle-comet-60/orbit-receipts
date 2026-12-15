@@ -73,11 +73,28 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Never commit it. The sample `report.json` and `receipt.json` in this repo
 are the ones anchored above, so `verify` works out of the box.
 
+## Who it is for
+
+Anyone who publishes research other people act on and later needs to prove
+what they actually said: token analysts sharing due diligence, grant
+reviewers recording why a project passed or failed, and teams keeping an
+audit trail of risk calls. The report stays private until the author
+chooses to share it. Only the hash goes on chain, so anchoring costs one
+small Stellar transaction and reveals nothing about the contents. Stellar
+fits because the memo and data entry are native operations with a public
+ledger time, so verification needs no contract call and no trust in the
+author's own server.
+
 ## Web verifier
 
-`web/index.html` is a static page that hashes a pasted report in the
-browser (Web Crypto) and compares it with the on-chain memo from Horizon.
-Nothing is uploaded. Serve it with any static file server.
+Live at https://gentle-comet-60.github.io/orbit-receipts/ with the
+anchored sample preloaded, so verification is two clicks: load the sample,
+then press Verify. Change any figure first and the result flips to
+MISMATCH.
+
+The same page is `web/index.html` in this repo (served from `docs/`). It
+hashes a pasted report in the browser with Web Crypto and compares it
+with the on chain memo from Horizon. Nothing is uploaded.
 
 ## Tests
 

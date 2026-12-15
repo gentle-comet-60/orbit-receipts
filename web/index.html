@@ -6,12 +6,18 @@ code{word-break:break-all}textarea{width:100%;height:10rem}input{width:100%}
 .ok{color:#137333}.bad{color:#b3261e}</style></head>
 <body>
 <h1>Orbit Receipts</h1>
-<p>Verify that a due-diligence report matches the SHA-256 hash anchored in a
-Stellar testnet transaction memo. The report is hashed in your browser;
-nothing is uploaded.</p>
+<p>Verify that a due diligence report matches the SHA-256 hash anchored in a
+Stellar testnet transaction memo. The report is hashed in your browser.
+Nothing is uploaded.</p>
+<p><strong>Validation:</strong> 1,000 of 1,000 single figure edits fail
+verification. 200 of 200 key order shuffles hash identically. 100 of 100
+unit tests pass. Rerun with <code>python3 validate.py</code>.</p>
+<p>Try it in one click. Load the anchored sample, then press Verify.
+Change any figure first and the result flips to MISMATCH.</p>
+<button id="sample" type="button">Load anchored sample</button>
 <label>Report JSON (canonical form is computed for you)
 <textarea id="report" placeholder='{"schema":"orbit-receipts/report/v1", ...}'></textarea></label>
-<label>Anchor transaction hash<input id="tx" placeholder="64 hex characters"></label>
+<label>Anchor transaction hash<input id="tx" value="dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549"></label>
 <button id="go">Verify</button>
 <pre id="out"></pre>
 <script>
@@ -54,6 +60,11 @@ async function sha256hex(text){
   const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
+const SAMPLE_REPORT = "{\n  \"note\": \"Figures copied from the supplied payload; absent fields are null, never estimated. Not financial advice.\",\n  \"risk_flags\": [\n    \"thin liquidity: liquidity is under 2% of market cap\",\n    \"holder concentration: top 10 holders own over 50%\",\n    \"small holder base: under 100 holders\",\n    \"mint authority still active: supply can increase\"\n  ],\n  \"risk_score\": 85,\n  \"schema\": \"orbit-receipts/report/v1\",\n  \"subject\": {\n    \"asset_id\": \"example-token\",\n    \"change_24h_pct\": 0.1,\n    \"freeze_authority_active\": false,\n    \"holder_count\": 42,\n    \"liquidity_usd\": 5000,\n    \"market_cap_usd\": 1000000,\n    \"mint_authority_active\": true,\n    \"price_usd\": 1.0,\n    \"source\": \"sample fixture (illustrative figures)\",\n    \"symbol\": \"EXAMPLE\",\n    \"top10_holder_pct\": 71.5\n  }\n}";
+document.getElementById('sample').onclick=()=>{
+  document.getElementById('report').value=SAMPLE_REPORT;
+  document.getElementById('tx').value='dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549';
+};
 document.getElementById('go').onclick=async()=>{
   const out=document.getElementById('out');
   try{
