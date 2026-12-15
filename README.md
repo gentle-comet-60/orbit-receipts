@@ -30,9 +30,12 @@ The inputs are fixed, so anyone can rerun it and get the same numbers.
   it verifies the anchored sample even though Python writes a whole-number
   float as `1.0` where the browser reads back `1`, by trying both
   spellings of each whole number.
-- The sample report is anchored live on testnet at ledger 6238328.
-  Verification against Horizon passes today, and the transaction is
-  linked under Live testnet evidence below.
+- Three different reports are anchored live on testnet (risk scores 85,
+  0 and 15), each in one transaction costing 100 stroops in fees.
+  Verification against Horizon passes for all three today, and changing
+  one figure in the clean report makes verification fail against its
+  anchored memo. The transactions are listed under Live testnet
+  evidence below.
 
 A report is canonicalised to JSON and hashed with SHA-256. The digest is
 anchored in one Stellar transaction, twice: as the transaction's hash memo
@@ -48,15 +51,41 @@ never estimated. This is a research/provenance tool, not financial advice.
 
 ## Live testnet evidence
 
-- Account: `GD3RIJKAFCX2JAQTEZZLVQGZ6HKHCHR6LGG56IL7GZFMFR7LGYT3B2LI`
-  (funded via Friendbot; testnet only, no real funds)
-- Sample report SHA-256:
-  `f52930f89af00fe04d2556dadd09a9f10b421583d78fc55f8ad7df88fc772b35`
-- Anchor transaction:
-  `dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549`
-  (ledger 6238328, 2026-12-14T02:28:12Z)
-  - Explorer: https://stellar.expert/explorer/testnet/tx/dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549
-  - Horizon: https://horizon-testnet.stellar.org/transactions/dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549
+Account `GD3RIJKAFCX2JAQTEZZLVQGZ6HKHCHR6LGG56IL7GZFMFR7LGYT3B2LI`,
+funded via Friendbot. Testnet only, no real funds. Each anchor is one
+transaction with a 100 stroop fee (0.00001 XLM at testnet prices).
+All figures in the reports are illustrative sample data.
+
+| Report | Risk score | Ledger | Anchor transaction |
+| --- | --- | --- | --- |
+| `report.json` | 85 | 6238328 | [dd71b08f…811549](https://stellar.expert/explorer/testnet/tx/dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549) |
+| `evidence/report-clean.json` | 0 | 6263390 | [89730696…c237d](https://stellar.expert/explorer/testnet/tx/89730696a5b3aaf1e5afdcdd790f7ed998f33d7bdc013d705bd60ba968ac237d) |
+| `evidence/report-freeze.json` | 15 | 6263391 | [420a47d8…2dea](https://stellar.expert/explorer/testnet/tx/420a47d8421c8517634937e81a6f7414bc3229a819f442be7cdb1cd42c622dea) |
+
+The sample report SHA-256 is
+`f52930f89af00fe04d2556dadd09a9f10b421583d78fc55f8ad7df88fc772b35`.
+Receipts with the full hashes sit next to each report
+(`receipt.json`, `evidence/receipt-clean.json`,
+`evidence/receipt-freeze.json`), and every transaction is also on
+Horizon at `https://horizon-testnet.stellar.org/transactions/<hash>`.
+
+## What judges can run
+
+No secrets and no funds needed for the first three. Expected results
+are the ones measured above.
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m unittest discover -s tests   # Ran 100 tests, OK
+python3 validate.py                              # "all_passed": true
+.venv/bin/python orbit_receipts.py verify report.json dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549
+# prints "verified": true and exits 0. Edit any figure in a copy of
+# report.json and the same command prints "verified": false, exit 1.
+```
+
+To anchor your own report on testnet, run `init` once (it creates a
+Friendbot funded keypair and saves the secret to `.orbit-secret`,
+mode 600), then `report` and `anchor` as under Usage below.
 
 ## Usage
 
@@ -114,6 +143,17 @@ contract source for a registry version (digest → anchor account + ledger
 timestamp, first anchor wins). It has not been compiled or deployed; the
 build environment had no Rust/Soroban toolchain. The classic-operations
 path above needs no contract and is the working implementation.
+
+## Built during the submission window
+
+Plainly: a first prototype was committed on 12 Dec 2026, before
+submissions opened on 15 Dec, and the sample report was reanchored on
+14 Dec. The work done inside the submission window, all visible in
+the commit history from 15 Dec on, is the validation sweep, the
+100 test suite, the live browser verifier, the cover and market fit
+writeup, the two extra anchored reports in `evidence/`, and this
+judges section. Judge the entry on that in window work and on what
+runs today.
 
 ## License
 

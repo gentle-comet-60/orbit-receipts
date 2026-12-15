@@ -1,0 +1,21 @@
+{
+  "note": "Figures copied from the supplied payload; absent fields are null, never estimated. Not financial advice.",
+  "risk_flags": [
+    "freeze authority still active: accounts can be frozen"
+  ],
+  "risk_score": 15,
+  "schema": "orbit-receipts/report/v1",
+  "subject": {
+    "asset_id": "example-token-freeze",
+    "change_24h_pct": 3.8,
+    "freeze_authority_active": true,
+    "holder_count": 640,
+    "liquidity_usd": 90000,
+    "market_cap_usd": 2000000,
+    "mint_authority_active": false,
+    "price_usd": 0.42,
+    "source": "sample fixture (illustrative figures)",
+    "symbol": "EXAMPLE3",
+    "top10_holder_pct": 33.1
+  }
+}

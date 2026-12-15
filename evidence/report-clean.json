@@ -1,0 +1,19 @@
+{
+  "note": "Figures copied from the supplied payload; absent fields are null, never estimated. Not financial advice.",
+  "risk_flags": [],
+  "risk_score": 0,
+  "schema": "orbit-receipts/report/v1",
+  "subject": {
+    "asset_id": "example-token-clean",
+    "change_24h_pct": -1.2,
+    "freeze_authority_active": false,
+    "holder_count": 12000,
+    "liquidity_usd": 4000000,
+    "market_cap_usd": 50000000,
+    "mint_authority_active": false,
+    "price_usd": 2.5,
+    "source": "sample fixture (illustrative figures)",
+    "symbol": "EXAMPLE2",
+    "top10_holder_pct": 18.4
+  }
+}

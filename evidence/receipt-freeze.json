@@ -1,0 +1,11 @@
+{
+  "schema": "orbit-receipts/receipt/v1",
+  "network": "stellar-testnet",
+  "account": "GD3RIJKAFCX2JAQTEZZLVQGZ6HKHCHR6LGG56IL7GZFMFR7LGYT3B2LI",
+  "report_sha256": "71a30acd3263c56bf32825b6b0ca6ef0cc74af8481c14bdc3abc1f37a482b785",
+  "data_key": "orbit:71a30acd3263c56b",
+  "tx_hash": "420a47d8421c8517634937e81a6f7414bc3229a819f442be7cdb1cd42c622dea",
+  "ledger": 6263391,
+  "explorer": "https://stellar.expert/explorer/testnet/tx/420a47d8421c8517634937e81a6f7414bc3229a819f442be7cdb1cd42c622dea",
+  "horizon_tx": "https://horizon-testnet.stellar.org/transactions/420a47d8421c8517634937e81a6f7414bc3229a819f442be7cdb1cd42c622dea"
+}
