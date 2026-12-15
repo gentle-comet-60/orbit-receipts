@@ -1,5 +1,5 @@
 #![no_std]
-//! Receipt registry (Soroban) — planned upgrade path, not yet deployed.
+//! Receipt registry (Soroban), deployed on Stellar testnet.
 //!
 //! The live anchoring in this repository uses classic Stellar operations
 //! (hash memo + ManageData) via Horizon, which needs no contract. This
@@ -7,10 +7,12 @@
 //! digest with the anchoring account and ledger timestamp, so verification
 //! becomes a single contract read instead of a transaction lookup.
 //!
-//! Status: source only. It has not been compiled or deployed — the build
-//! environment for this entry had no Rust/Soroban toolchain. Build with:
-//!   stellar contract build
-//!   stellar contract deploy --wasm target/wasm32v1-none/release/receipt_registry.wasm --network testnet
+//! Deployed 16 Dec 2026 at
+//! CAGO5BUVJPWXS3M7NZUTEBOAEFEVY4PH3LHCYAL37XLRN7E6JEZ7GVYG
+//! (wasm hash 2773aa17fc0f85c4e9610efe0aba8270b0e670f04a44fe8a85fb92766f28fc0d).
+//! The sample report digest is anchored in it and verify returns the
+//! anchor account and ledger time. See evidence/contract.json.
+//! Build with: stellar contract build
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env};
 
 #[contracttype]

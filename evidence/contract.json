@@ -1,0 +1,15 @@
+{
+  "network": "Stellar testnet",
+  "contract_id": "CAGO5BUVJPWXS3M7NZUTEBOAEFEVY4PH3LHCYAL37XLRN7E6JEZ7GVYG",
+  "wasm_hash": "2773aa17fc0f85c4e9610efe0aba8270b0e670f04a44fe8a85fb92766f28fc0d",
+  "wasm_size_bytes": 7264,
+  "deployer": "GBMN6EYF6A5IWQXJYGIEXRJEJVK2O6KRH6EDIIERR4A7P5UGKKZTZB6B",
+  "upload_tx": "03a66325ff44f7812d77e4c1b96ef1c5da252da4969feb7753345d0d681087f5",
+  "upload_ledger": 6266438,
+  "create_tx": "ced6a897c1d27188137912f0081f8d5c3a9a7bfe8757db7db09ee730f0f01aa6",
+  "create_ledger": 6266439,
+  "sample_report_sha256": "f52930f89af00fe04d2556dadd09a9f10b421583d78fc55f8ad7df88fc772b35",
+  "anchor_tx": "a393121b8d75db9d3e4623e41c9c5524310c5372f3276854c3dcb57deb523beb",
+  "anchor_ledger": 6266447,
+  "verify_returns": "anchor account and ledger_time 1797355888 for the sample digest, null for a one bit changed digest"
+}

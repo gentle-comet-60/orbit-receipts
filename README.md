@@ -30,6 +30,11 @@ The inputs are fixed, so anyone can rerun it and get the same numbers.
   it verifies the anchored sample even though Python writes a whole-number
   float as `1.0` where the browser reads back `1`, by trying both
   spellings of each whole number.
+- The Soroban registry contract is deployed live on testnet at
+  `CAGO5BUVJPWXS3M7NZUTEBOAEFEVY4PH3LHCYAL37XLRN7E6JEZ7GVYG`. The sample
+  report digest is anchored in it, `verify` returns the anchor account
+  and ledger time for that digest, and a one bit changed digest returns
+  null. Details are in `evidence/contract.json`.
 - Three different reports are anchored live on testnet (risk scores 85,
   0 and 15), each in one transaction costing 100 stroops in fees.
   Verification against Horizon passes for all three today, and changing
@@ -61,6 +66,15 @@ All figures in the reports are illustrative sample data.
 | `report.json` | 85 | 6238328 | [dd71b08f…811549](https://stellar.expert/explorer/testnet/tx/dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549) |
 | `evidence/report-clean.json` | 0 | 6263390 | [89730696…c237d](https://stellar.expert/explorer/testnet/tx/89730696a5b3aaf1e5afdcdd790f7ed998f33d7bdc013d705bd60ba968ac237d) |
 | `evidence/report-freeze.json` | 15 | 6263391 | [420a47d8…2dea](https://stellar.expert/explorer/testnet/tx/420a47d8421c8517634937e81a6f7414bc3229a819f442be7cdb1cd42c622dea) |
+
+Soroban registry, deployed 16 Dec 2026 on testnet. Wasm hash
+`2773aa17fc0f85c4e9610efe0aba8270b0e670f04a44fe8a85fb92766f28fc0d`
+(7,264 bytes), create transaction
+[ced6a897…01aa6](https://stellar.expert/explorer/testnet/tx/ced6a897c1d27188137912f0081f8d5c3a9a7bfe8757db7db09ee730f0f01aa6)
+at ledger 6266439, sample digest anchored in
+[a393121b…3beb](https://stellar.expert/explorer/testnet/tx/a393121b8d75db9d3e4623e41c9c5524310c5372f3276854c3dcb57deb523beb)
+at ledger 6266447. Contract explorer:
+https://stellar.expert/explorer/testnet/contract/CAGO5BUVJPWXS3M7NZUTEBOAEFEVY4PH3LHCYAL37XLRN7E6JEZ7GVYG
 
 The sample report SHA-256 is
 `f52930f89af00fe04d2556dadd09a9f10b421583d78fc55f8ad7df88fc772b35`.
@@ -136,13 +150,12 @@ python3 validate.py   # tamper, shuffle and boundary sweep above
 
 Live: report generation and scoring, canonical hashing, testnet anchoring
 (hash memo + ManageData) via the Python Stellar SDK and Horizon, CLI and
-browser verification, tamper detection.
-
-Planned, not deployed: `contracts/receipt_registry/` contains Soroban
-contract source for a registry version (digest → anchor account + ledger
-timestamp, first anchor wins). It has not been compiled or deployed; the
-build environment had no Rust/Soroban toolchain. The classic-operations
-path above needs no contract and is the working implementation.
+browser verification, tamper detection, and the Soroban registry contract
+in `contracts/receipt_registry/` (digest to anchor account and ledger
+timestamp, first anchor wins), deployed at the contract ID above with the
+sample digest anchored and verified. Build it with `stellar contract
+build` in that folder. The classic operations path needs no contract and
+remains the simplest way to anchor and verify.
 
 ## Built during the submission window
 
@@ -151,8 +164,9 @@ submissions opened on 15 Dec, and the sample report was reanchored on
 14 Dec. The work done inside the submission window, all visible in
 the commit history from 15 Dec on, is the validation sweep, the
 100 test suite, the live browser verifier, the cover and market fit
-writeup, the two extra anchored reports in `evidence/`, and this
-judges section. Judge the entry on that in window work and on what
+writeup, the two extra anchored reports in `evidence/`, this judges
+section, and the Soroban registry deployment with the sample digest
+anchored in the contract. Judge the entry on that in window work and on what
 runs today.
 
 ## License
