@@ -16,7 +16,12 @@ The inputs are fixed, so anyone can rerun it and get the same numbers.
   hash depends on content, not formatting.
 - 9 of 9 scoring boundary cases passed, covering each risk flag just
   above, at, and below its threshold. All five flags together score 100.
-- 12 of 12 unit tests pass.
+- 50 of 50 unit tests pass, covering each risk flag at and either side of
+  its threshold, canonical hashing (key order, nesting, unicode, integer
+  versus float), verification refusals (wrong or malformed memo, failed
+  transaction, tampered report), the CLI exit codes, and the anchoring
+  transaction shape with a fake Stellar SDK, so no network or funds are
+  needed to rerun them.
 - The sample report is anchored live on testnet at ledger 6238328.
   Verification against Horizon passes today, and the transaction is
   linked under Live testnet evidence below.

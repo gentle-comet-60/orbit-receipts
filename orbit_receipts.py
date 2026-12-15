@@ -57,7 +57,8 @@ def risk_score(data: dict) -> int:
 
 
 def build_report(data: dict) -> dict:
-    if not data.get("symbol"):
+    if not isinstance(data, dict) or not isinstance(data.get("symbol"), str) \
+            or not data["symbol"].strip():
         raise ValueError("payload needs a symbol")
     fields = ["symbol", "asset_id", "price_usd", "change_24h_pct",
               "market_cap_usd", "liquidity_usd", "holder_count",
@@ -83,6 +84,12 @@ def report_digest(report: dict) -> bytes:
 
 
 def data_key(digest_hex: str) -> str:
+    if not isinstance(digest_hex, str) or len(digest_hex) != 64:
+        raise ValueError("digest must be 64 hex characters")
+    try:
+        bytes.fromhex(digest_hex)
+    except ValueError:
+        raise ValueError("digest must be 64 hex characters") from None
     return DATA_KEY_PREFIX + digest_hex[:16]
 
 
@@ -142,7 +149,10 @@ def verify_receipt(report: dict, tx_hash: str,
     tx = fetch(f"{horizon}/transactions/{tx_hash}")
     memo_hex = None
     if tx.get("memo_type") == "hash" and tx.get("memo"):
-        memo_hex = base64.b64decode(tx["memo"]).hex()
+        try:
+            memo_hex = base64.b64decode(tx["memo"], validate=True).hex()
+        except ValueError:
+            memo_hex = None  # malformed memo can never verify
     result = {
         "report_sha256": digest_hex,
         "onchain_memo_sha256": memo_hex,
