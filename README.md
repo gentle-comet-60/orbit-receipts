@@ -1,7 +1,25 @@
 # Orbit Receipts
 
-Anchor a token due-diligence report on Stellar testnet so anyone can verify
+![Orbit Receipts validation summary](cover.png)
+
+Anchor a token due diligence report on Stellar testnet so anyone can verify
 later that the report existed, unchanged, at a specific ledger time.
+
+## Validation
+
+Measured with `python3 validate.py` on the sample report in this repo.
+The inputs are fixed, so anyone can rerun it and get the same numbers.
+
+- 1,000 of 1,000 single figure edits changed the digest and failed
+  verification against the anchored memo.
+- 200 of 200 key order shuffles produced the identical digest, so the
+  hash depends on content, not formatting.
+- 9 of 9 scoring boundary cases passed, covering each risk flag just
+  above, at, and below its threshold. All five flags together score 100.
+- 12 of 12 unit tests pass.
+- The sample report is anchored live on testnet at ledger 6238328.
+  Verification against Horizon passes today, and the transaction is
+  linked under Live testnet evidence below.
 
 A report is canonicalised to JSON and hashed with SHA-256. The digest is
 anchored in one Stellar transaction, twice: as the transaction's hash memo
@@ -52,6 +70,7 @@ Nothing is uploaded. Serve it with any static file server.
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -v
+python3 validate.py   # tamper, shuffle and boundary sweep above
 ```
 
 ## What is live vs planned

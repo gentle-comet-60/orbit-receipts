@@ -73,5 +73,25 @@ class VerifyTests(unittest.TestCase):
         self.assertFalse(res["verified"])
 
 
+class ValidationSweepTests(unittest.TestCase):
+    def test_tamper_sweep_all_fail(self):
+        import validate
+        result = validate.tamper_sweep(o.build_report(PAYLOAD), count=120)
+        self.assertEqual(result["digest_changed"], 120)
+        self.assertEqual(result["verification_failed"], 120)
+
+    def test_shuffle_sweep_all_identical(self):
+        import validate
+        result = validate.shuffle_sweep(o.build_report(PAYLOAD), count=50)
+        self.assertEqual(result["identical_digest"], 50)
+
+    def test_scoring_boundaries(self):
+        import validate
+        result = validate.boundary_checks()
+        self.assertEqual(result["boundary_passed"], result["boundary_cases"])
+        self.assertEqual(result["all_flags_score"], 100)
+        self.assertEqual(result["all_flags_count"], 5)
+
+
 if __name__ == "__main__":
     unittest.main()
