@@ -90,7 +90,7 @@ def data_key(digest_hex: str) -> str:
         bytes.fromhex(digest_hex)
     except ValueError:
         raise ValueError("digest must be 64 hex characters") from None
-    return DATA_KEY_PREFIX + digest_hex[:16]
+    return DATA_KEY_PREFIX + digest_hex[:16].lower()
 
 
 # ---------- Stellar testnet anchoring ----------

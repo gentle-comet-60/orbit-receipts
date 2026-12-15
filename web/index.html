@@ -15,11 +15,40 @@ nothing is uploaded.</p>
 <button id="go">Verify</button>
 <pre id="out"></pre>
 <script>
-function canonical(v){
-  if(Array.isArray(v)) return '['+v.map(canonical).join(',')+']';
+function canonical(v, floatPaths, path){
+  floatPaths=floatPaths||new Set(); path=path||'';
+  if(Array.isArray(v))
+    return '['+v.map((x,i)=>canonical(x,floatPaths,path+'/'+i)).join(',')+']';
   if(v && typeof v==='object')
-    return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}';
+    return '{'+Object.keys(v).sort()
+      .map(k=>JSON.stringify(k)+':'+canonical(v[k],floatPaths,path+'/'+k))
+      .join(',')+'}';
+  // The report generator writes whole-number floats as 1.0, but JSON.parse
+  // here reads that back as the integer 1. canonicalVariants below tries
+  // both spellings so a report anchored from Python still verifies.
+  if(typeof v==='number' && floatPaths.has(path)) return v.toFixed(1);
   return JSON.stringify(v);
+}
+function integerPaths(v, path, out){
+  path=path||''; out=out||[];
+  if(Array.isArray(v)) v.forEach((x,i)=>integerPaths(x,path+'/'+i,out));
+  else if(v && typeof v==='object')
+    Object.keys(v).forEach(k=>integerPaths(v[k],path+'/'+k,out));
+  else if(typeof v==='number' && Number.isInteger(v)) out.push(path);
+  return out;
+}
+function canonicalVariants(v){
+  const paths=integerPaths(v);
+  // Every subset of whole numbers could have been written as a float.
+  // Reports have a handful, so try them all; cap the work for odd inputs.
+  if(paths.length>10)
+    return [canonical(v), canonical(v,new Set(paths))];
+  const variants=[];
+  for(let mask=0; mask<(1<<paths.length); mask++){
+    const chosen=new Set(paths.filter((_,i)=>mask&(1<<i)));
+    variants.push(canonical(v,chosen));
+  }
+  return variants;
 }
 async function sha256hex(text){
   const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
@@ -30,7 +59,8 @@ document.getElementById('go').onclick=async()=>{
   try{
     const report=JSON.parse(document.getElementById('report').value);
     const tx=document.getElementById('tx').value.trim();
-    const local=await sha256hex(canonical(report));
+    const hashes=await Promise.all(canonicalVariants(report).map(sha256hex));
+    let local=hashes[0];
     const resp=await fetch('https://horizon-testnet.stellar.org/transactions/'+tx);
     if(!resp.ok) throw new Error('Horizon returned '+resp.status);
     const t=await resp.json();
@@ -39,7 +69,9 @@ document.getElementById('go').onclick=async()=>{
       const bin=atob(t.memo);
       onchain=[...bin].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
     }
-    const match=onchain===local&&t.successful;
+    const matched=hashes.find(h=>h===onchain);
+    if(matched) local=matched;
+    const match=Boolean(matched)&&Boolean(t.successful);
     out.innerHTML='';
     const lines=[['report sha256',local],['on-chain memo',onchain],
       ['ledger',t.ledger],['created_at',t.created_at],
