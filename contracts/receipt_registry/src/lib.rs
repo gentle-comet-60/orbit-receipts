@@ -52,3 +52,78 @@ impl ReceiptRegistry {
         env.storage().persistent().get(&DataKey::Receipt(digest))
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use soroban_sdk::testutils::{Address as _, Ledger as _};
+
+    fn setup() -> (Env, ReceiptRegistryClient<'static>, Address) {
+        let env = Env::default();
+        env.mock_all_auths();
+        env.ledger().with_mut(|ledger| ledger.timestamp = 1_700_000_000);
+        let contract_id = env.register(ReceiptRegistry, ());
+        let client = ReceiptRegistryClient::new(&env, &contract_id);
+        let anchor = Address::generate(&env);
+        (env, client, anchor)
+    }
+
+    #[test]
+    fn anchor_then_verify_returns_anchor_and_ledger_time() {
+        let (env, client, anchor) = setup();
+        let digest = BytesN::from_array(&env, &[7u8; 32]);
+        let receipt = client.anchor(&anchor, &digest);
+        assert_eq!(receipt.anchor, anchor);
+        assert_eq!(receipt.ledger_time, 1_700_000_000);
+        let found = client.verify(&digest).expect("anchored digest verifies");
+        assert_eq!(found.anchor, anchor);
+        assert_eq!(found.ledger_time, 1_700_000_000);
+    }
+
+    #[test]
+    fn unknown_digest_returns_none() {
+        let (env, client, _anchor) = setup();
+        let digest = BytesN::from_array(&env, &[9u8; 32]);
+        assert!(client.verify(&digest).is_none());
+    }
+
+    #[test]
+    fn one_bit_changed_digest_returns_none() {
+        let (env, client, anchor) = setup();
+        let digest = BytesN::from_array(&env, &[7u8; 32]);
+        client.anchor(&anchor, &digest);
+        let mut changed = [7u8; 32];
+        changed[31] ^= 1;
+        let changed = BytesN::from_array(&env, &changed);
+        assert!(client.verify(&changed).is_none());
+    }
+
+    #[test]
+    fn first_anchor_wins_on_reanchor() {
+        let (env, client, anchor) = setup();
+        let digest = BytesN::from_array(&env, &[3u8; 32]);
+        let first = client.anchor(&anchor, &digest);
+        let other = Address::generate(&env);
+        env.ledger().with_mut(|ledger| ledger.timestamp = 1_700_100_000);
+        let second = client.anchor(&other, &digest);
+        assert_eq!(second.anchor, first.anchor);
+        assert_eq!(second.ledger_time, first.ledger_time);
+        let found = client.verify(&digest).expect("still verifies");
+        assert_eq!(found.anchor, anchor);
+        assert_eq!(found.ledger_time, 1_700_000_000);
+    }
+
+    #[test]
+    fn different_digests_are_independent() {
+        let (env, client, anchor) = setup();
+        let one = BytesN::from_array(&env, &[1u8; 32]);
+        let two = BytesN::from_array(&env, &[2u8; 32]);
+        client.anchor(&anchor, &one);
+        assert!(client.verify(&one).is_some());
+        assert!(client.verify(&two).is_none());
+        let other = Address::generate(&env);
+        client.anchor(&other, &two);
+        assert_eq!(client.verify(&one).unwrap().anchor, anchor);
+        assert_eq!(client.verify(&two).unwrap().anchor, other);
+    }
+}

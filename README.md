@@ -34,7 +34,14 @@ The inputs are fixed, so anyone can rerun it and get the same numbers.
   `CAGO5BUVJPWXS3M7NZUTEBOAEFEVY4PH3LHCYAL37XLRN7E6JEZ7GVYG`. The sample
   report digest is anchored in it, `verify` returns the anchor account
   and ledger time for that digest, and a one bit changed digest returns
-  null. Details are in `evidence/contract.json`.
+  null. Details are in `evidence/contract.json`. Its 5 Rust unit tests
+  pass with `cargo test --locked` in `contracts/receipt_registry/`,
+  covering anchor then verify, an unknown digest, a one bit changed
+  digest, first anchor wins on a repeat anchor, and separate digests
+  staying independent. Rebuilding the contract after adding those tests
+  gives the same wasm hash as the deployed contract,
+  `2773aa17fc0f85c4e9610efe0aba8270b0e670f04a44fe8a85fb92766f28fc0d`,
+  so the tests change nothing on chain.
 - Three different reports are anchored live on testnet (risk scores 85,
   0 and 15), each in one transaction costing 100 stroops in fees.
   Verification against Horizon passes for all three today, and changing
@@ -144,6 +151,8 @@ with the on chain memo from Horizon. Nothing is uploaded.
 ```sh
 .venv/bin/python -m unittest discover -s tests -v
 python3 validate.py   # tamper, shuffle and boundary sweep above
+cargo test --locked --manifest-path contracts/receipt_registry/Cargo.toml
+# 5 passed: the registry contract tests above
 ```
 
 ## What is live vs planned
