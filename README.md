@@ -9,6 +9,8 @@ later that the report existed, unchanged, at a specific ledger time.
 
 Measured with `python3 validate.py` on the sample report in this repo.
 The inputs are fixed, so anyone can rerun it and get the same numbers.
+In total 105 tests pass: 100 Python unit tests plus 5 Rust unit tests
+for the Soroban registry.
 
 - 1,000 of 1,000 single figure edits changed the digest and failed
   verification against the anchored memo.
@@ -175,15 +177,24 @@ remains the simplest way to anchor and verify.
 
 ## Built during the submission window
 
-Plainly: a first prototype was committed on 12 Dec 2026, before
-submissions opened on 15 Dec, and the sample report was reanchored on
-14 Dec. The work done inside the submission window, all visible in
-the commit history from 15 Dec on, is the validation sweep, the
-100 test suite, the live browser verifier, the cover and market fit
-writeup, the two extra anchored reports in `evidence/`, this judges
-section, and the Soroban registry deployment with the sample digest
-anchored in the contract. Judge the entry on that in window work and on what
-runs today.
+Plainly: a first prototype was committed on 12 Dec 2026, before the
+submission window opened on 14 Dec, and the sample report was reanchored
+on 14 Dec at ledger 6238328. The work done inside the submission window,
+all visible in the commit history from 15 Dec on, is the validation
+sweep, the 105 test suite (100 Python tests plus 5 Rust contract tests),
+the live browser verifier, the cover and market fit writeup, the two
+extra anchored reports in `evidence/`, this judges section, the Soroban
+registry deployment on 16 Dec Hong Kong time with the sample digest
+anchored in the contract, and the demo video refresh. Judge the entry on
+that in window work and on what runs today.
+
+## Demo
+
+`demo.mp4` in this repo is an 89 second captioned walkthrough with no
+face and no voice: the problem, how anchoring works, the validation
+numbers, the three live anchors, the Soroban registry, and the verifier
+proof. The slides are rendered by `slides/make_slides.py` from the same
+numbers measured above.
 
 ## License
 

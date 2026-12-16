@@ -1,7 +1,6 @@
 .venv/
 .orbit-secret
 __pycache__/
-slides/
 FORM_ANSWERS.md
 SUBMIT_READY.md
 target/
