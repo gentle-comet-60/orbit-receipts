@@ -75,7 +75,7 @@ def main():
            f"{changed['risk_score']}",
            "hash no longer matches"], bad, memo)
     draw.text((60, 772),
-              "100 of 100 unit tests pass. 1,000 of 1,000 single figure "
+              "105 of 105 tests pass. 1,000 of 1,000 single figure "
               "edits fail verification.",
               font=font(BOLD, 30), fill="#17202b")
     draw.text((60, 822),

@@ -29,7 +29,7 @@ for the Soroban registry.
   hash depends on content, not formatting.
 - 9 of 9 scoring boundary cases passed, covering each risk flag just
   above, at, and below its threshold. All five flags together score 100.
-- 100 of 100 unit tests pass, covering each risk flag at and either side of
+- 100 of 100 Python unit tests pass, covering each risk flag at and either side of
   its threshold, canonical hashing (key order, nesting, unicode, integer
   versus float, bool versus int, null versus missing, negative zero),
   verification refusals (wrong, short, empty or malformed memo, failed or
