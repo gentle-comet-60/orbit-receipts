@@ -10,10 +10,12 @@ code{word-break:break-all}textarea{width:100%;height:10rem}input{width:100%}
 Stellar testnet transaction memo. The report is hashed in your browser.
 Nothing is uploaded.</p>
 <p><strong>Validation:</strong> 1,000 of 1,000 single figure edits fail
-verification. 200 of 200 key order shuffles hash identically. 100 of 100
-unit tests pass. Rerun with <code>python3 validate.py</code>.</p>
+verification. 200 of 200 key order shuffles hash identically. 105 of 105 tests pass
+(100 Python + 5 Rust). Three reports are anchored live on testnet and the
+Soroban registry is deployed. Rerun with <code>python3 validate.py</code>.</p>
 <p>Try it in one click. Load the anchored sample, then press Verify.
 Change any figure first and the result flips to MISMATCH.</p>
+<p>Live proof: <a href="https://stellar.expert/explorer/testnet/contract/CAGO5BUVJPWXS3M7NZUTEBOAEFEVY4PH3LHCYAL37XLRN7E6JEZ7GVYG">Soroban registry</a> · <a href="https://github.com/gentle-comet-60/orbit-receipts#live-testnet-evidence">three anchor transactions</a> · <a href="https://github.com/gentle-comet-60/orbit-receipts">repo and 89 second demo</a></p>
 <button id="sample" type="button">Load anchored sample</button>
 <label>Report JSON (canonical form is computed for you)
 <textarea id="report" placeholder='{"schema":"orbit-receipts/report/v1", ...}'></textarea></label>

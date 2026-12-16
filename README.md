@@ -5,6 +5,17 @@
 Anchor a token due diligence report on Stellar testnet so anyone can verify
 later that the report existed, unchanged, at a specific ledger time.
 
+## Judge quickstart
+
+- Live verifier, sample preloaded: https://gentle-comet-60.github.io/orbit-receipts/
+- Demo, 89 seconds, captioned, no face or voice: `demo.mp4` in this repo
+- Soroban registry: https://stellar.expert/explorer/testnet/contract/CAGO5BUVJPWXS3M7NZUTEBOAEFEVY4PH3LHCYAL37XLRN7E6JEZ7GVYG
+- Reproduce with no secrets and no funds: `python3 validate.py` prints
+  `"all_passed": true`, and the test commands under Tests below pass
+  105 of 105 (100 Python + 5 Rust).
+
+![How Orbit Receipts works](evidence/architecture.png)
+
 ## Validation
 
 Measured with `python3 validate.py` on the sample report in this repo.
@@ -132,7 +143,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Never commit it. The sample `report.json` and `receipt.json` in this repo
 are the ones anchored above, so `verify` works out of the box.
 
-## Who it is for
+## Market fit: who it is for
 
 Anyone who publishes research other people act on and later needs to prove
 what they actually said: token analysts sharing due diligence, grant
@@ -195,6 +206,15 @@ face and no voice: the problem, how anchoring works, the validation
 numbers, the three live anchors, the Soroban registry, and the verifier
 proof. The slides are rendered by `slides/make_slides.py` from the same
 numbers measured above.
+
+## Limitations
+
+Testnet only, with sample figures. This proves a report existed unchanged
+at a ledger time. It does not prove the figures were right, and it is not
+financial advice. Anchoring reveals the hash and the anchor account, so an
+author who needs unlinkability should use a fresh account. There is no
+hosted service or user base claimed here; the value today is a small tool
+anyone can rerun and check.
 
 ## License
 
