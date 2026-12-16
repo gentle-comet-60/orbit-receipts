@@ -155,12 +155,23 @@ fits because the memo and data entry are native operations with a public
 ledger time, so verification needs no contract call and no trust in the
 author's own server.
 
+Why not the usual alternatives. A screenshot or PDF proves nothing once
+edited. A trusted timestamp service asks readers to trust that service and
+its clock. A general attestation registry on a slower, dearer chain costs
+more per report and still leaves the report format to invent. Orbit
+Receipts pairs a fixed, explainable report format with the cheapest
+public anchor that carries a ledger time: one Stellar transaction, plus a
+Soroban registry where the first anchor of a digest wins, so a later copy
+cannot claim an earlier date. No users or pilots are claimed. The sample
+reports are illustrative, and the tool is ready for a publisher to anchor
+real reports the same way.
+
 ## Web verifier
 
-Live at https://gentle-comet-60.github.io/orbit-receipts/ with the
-anchored sample preloaded, so verification is two clicks: load the sample,
-then press Verify. Change any figure first and the result flips to
-MISMATCH.
+Live at https://gentle-comet-60.github.io/orbit-receipts/ . The anchored
+sample loads and verifies itself when the page opens, so the proof needs
+no click. One tamper button changes the risk score from 85 to 86 and the
+result flips to MISMATCH. Restoring the sample makes it verify again.
 
 The same page is `web/index.html` in this repo (served from `docs/`). It
 hashes a pasted report in the browser with Web Crypto and compares it

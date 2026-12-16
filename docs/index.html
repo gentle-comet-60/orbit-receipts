@@ -13,10 +13,12 @@ Nothing is uploaded.</p>
 verification. 200 of 200 key order shuffles hash identically. 105 of 105 tests pass
 (100 Python + 5 Rust). Three reports are anchored live on testnet and the
 Soroban registry is deployed. Rerun with <code>python3 validate.py</code>.</p>
-<p>Try it in one click. Load the anchored sample, then press Verify.
-Change any figure first and the result flips to MISMATCH.</p>
+<p>The anchored sample below is loaded and checked when this page opens.
+Press the tamper button to change its risk score from 85 to 86 and watch
+the result flip to MISMATCH, then restore the sample to see it verify again.</p>
 <p>Live proof: <a href="https://stellar.expert/explorer/testnet/contract/CAGO5BUVJPWXS3M7NZUTEBOAEFEVY4PH3LHCYAL37XLRN7E6JEZ7GVYG">Soroban registry</a> · <a href="https://github.com/gentle-comet-60/orbit-receipts#live-testnet-evidence">three anchor transactions</a> · <a href="https://github.com/gentle-comet-60/orbit-receipts">repo and 89 second demo</a></p>
-<button id="sample" type="button">Load anchored sample</button>
+<button id="sample" type="button">Restore anchored sample and verify</button>
+<button id="tamper" type="button">Change risk score 85 to 86 and verify</button>
 <label>Report JSON (canonical form is computed for you)
 <textarea id="report" placeholder='{"schema":"orbit-receipts/report/v1", ...}'></textarea></label>
 <label>Anchor transaction hash<input id="tx" value="dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549"></label>
@@ -63,11 +65,22 @@ async function sha256hex(text){
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 const SAMPLE_REPORT = "{\n  \"note\": \"Figures copied from the supplied payload; absent fields are null, never estimated. Not financial advice.\",\n  \"risk_flags\": [\n    \"thin liquidity: liquidity is under 2% of market cap\",\n    \"holder concentration: top 10 holders own over 50%\",\n    \"small holder base: under 100 holders\",\n    \"mint authority still active: supply can increase\"\n  ],\n  \"risk_score\": 85,\n  \"schema\": \"orbit-receipts/report/v1\",\n  \"subject\": {\n    \"asset_id\": \"example-token\",\n    \"change_24h_pct\": 0.1,\n    \"freeze_authority_active\": false,\n    \"holder_count\": 42,\n    \"liquidity_usd\": 5000,\n    \"market_cap_usd\": 1000000,\n    \"mint_authority_active\": true,\n    \"price_usd\": 1.0,\n    \"source\": \"sample fixture (illustrative figures)\",\n    \"symbol\": \"EXAMPLE\",\n    \"top10_holder_pct\": 71.5\n  }\n}";
-document.getElementById('sample').onclick=()=>{
+function loadSample(){
   document.getElementById('report').value=SAMPLE_REPORT;
   document.getElementById('tx').value='dd71b08faa7b0612f12b02bcded1d1b08fadd203007ce297788f4042ed811549';
+}
+document.getElementById('sample').onclick=()=>{ loadSample(); verify(); };
+document.getElementById('tamper').onclick=()=>{
+  const el=document.getElementById('report');
+  try{
+    const report=JSON.parse(el.value);
+    report.risk_score=86;
+    el.value=JSON.stringify(report,null,2);
+  }catch(e){ el.value=SAMPLE_REPORT.replace('"risk_score": 85','"risk_score": 86'); }
+  verify();
 };
-document.getElementById('go').onclick=async()=>{
+document.getElementById('go').onclick=()=>verify();
+async function verify(){
   const out=document.getElementById('out');
   try{
     const report=JSON.parse(document.getElementById('report').value);
@@ -92,6 +105,10 @@ document.getElementById('go').onclick=async()=>{
     for(const[k,v]of lines){const d=document.createElement('div');
       d.textContent=k+': '+v; if(k==='result')d.className=match?'ok':'bad'; out.appendChild(d);}
   }catch(e){out.textContent='Error: '+e.message;}
-};
+}
+// Load and check the anchored sample on open, so the proof is visible
+// without a click. The value check keeps this inert under the Node test
+// stub, whose fake elements have no value property.
+if('value' in document.getElementById('report')){ loadSample(); verify(); }
 </script>
 </body></html>
