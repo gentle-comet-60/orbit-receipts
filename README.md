@@ -49,6 +49,13 @@ The inputs are fixed, so anyone can rerun it and get the same numbers.
   anchored memo. The transactions are listed under Live testnet
   evidence below.
 
+![Verifier proof: the anchored report verifies, and changing its risk
+score from 85 to 86 makes the hash mismatch the on chain memo](evidence/verifier-proof.png)
+
+The picture is rendered by `evidence/make_verifier_proof.py`, which
+recomputes both hashes from `report.json`, so it cannot drift from the
+code or the anchor in `receipt.json`.
+
 A report is canonicalised to JSON and hashed with SHA-256. The digest is
 anchored in one Stellar transaction, twice: as the transaction's hash memo
 (exactly 32 bytes) and as an account data entry
