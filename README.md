@@ -149,6 +149,23 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Never commit it. The sample `report.json` and `receipt.json` in this repo
 are the ones anchored above, so `verify` works out of the box.
 
+## What is new here
+
+Timestamping a hash is a known idea. The twist is how the pieces fit
+Stellar and the reader:
+
+- One transaction anchors the digest twice, as the hash memo and as an
+  account data entry, so the proof is readable from Horizon with no
+  contract call and no server run by the author.
+- The Soroban registry adds first anchor wins: the first account to
+  anchor a digest keeps that date, so a later copy cannot claim it.
+- The canonical hash ignores key order and formatting, and the browser
+  verifier handles the one place Python and JavaScript spell a whole
+  number differently, so the same report hashes the same in both.
+- Only the hash goes on chain. The report itself stays private until
+  the author shares it, and then any reader can check it in the
+  browser in seconds, with no account and nothing uploaded.
+
 ## Market fit: who it is for
 
 Anyone who publishes research other people act on and later needs to prove
@@ -184,6 +201,15 @@ hashes a pasted report in the browser with Web Crypto and compares it
 with the on chain memo from Horizon. Nothing is uploaded.
 
 ## Tests
+
+One command runs the Python tests and the validation sweep. It uses
+`.venv` when present, as set up under Usage above.
+
+```sh
+make verify
+```
+
+The same checks, plus the registry contract tests, in full:
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -v
