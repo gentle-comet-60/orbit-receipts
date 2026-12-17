@@ -5,6 +5,12 @@
 Anchor a token due diligence report on Stellar testnet so anyone can verify
 later that the report existed, unchanged, at a specific ledger time.
 
+Built for analysts and research teams who publish token reports, including
+reports drafted by agents. Prices move and risk flags quietly disappear
+when memos are edited after the fact. Orbit Receipts fixes the provenance,
+not the opinion: a reader can check in the browser that the report in
+front of them is the one that was anchored, figure for figure.
+
 ## Judge quickstart
 
 - Live verifier, sample preloaded: https://gentle-comet-60.github.io/orbit-receipts/
