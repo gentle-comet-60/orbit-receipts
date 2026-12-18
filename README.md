@@ -13,12 +13,25 @@ front of them is the one that was anchored, figure for figure.
 
 ## Judge quickstart
 
-- Live verifier, sample preloaded: https://gentle-comet-60.github.io/orbit-receipts/
+Three clicks first. Open the live verifier, see the anchored sample
+verify itself, then press the tamper button and watch it flip to
+MISMATCH: https://gentle-comet-60.github.io/orbit-receipts/
+
 - Demo, 89 seconds, captioned, no face or voice: `demo.mp4` in this repo
 - Soroban registry: https://stellar.expert/explorer/testnet/contract/CAGO5BUVJPWXS3M7NZUTEBOAEFEVY4PH3LHCYAL37XLRN7E6JEZ7GVYG
-- Reproduce with no secrets and no funds: `python3 validate.py` prints
-  `"all_passed": true`, and the test commands under Tests below pass
-  105 of 105 (100 Python + 5 Rust).
+- Reproduce with no secrets and no funds. You need Python 3 with pip.
+  Rust and Cargo are only needed for the 5 contract tests.
+
+```sh
+git clone https://github.com/gentle-comet-60/orbit-receipts.git
+cd orbit-receipts
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+make verify   # 100 Python tests plus the validation sweep
+make test     # the same, plus the 5 Rust contract tests
+```
+
+`python3 validate.py` prints `"all_passed": true`, and the full test
+commands under Tests below pass 105 of 105 (100 Python + 5 Rust).
 
 ![How Orbit Receipts works](evidence/architecture.png)
 
